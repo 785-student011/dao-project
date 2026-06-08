@@ -58,14 +58,33 @@ public class ItemServlet2 extends HttpServlet {
 			}
 			// searchは検索
 			else if (action.equals("search")) {
-				// リクエストパラメータを取得
-				int minPrice = Integer.parseInt(request.getParameter("minPrice"));
-				int maxPrice = Integer.parseInt(request.getParameter("maxPrice"));
-				List<ItemBean>list = dao.findByMaxPrice(maxPrice);
-				list = dao.findBetweenPrice(minPrice, maxPrice);
-				// Listをリクエストスコープに入れてJSPへフォーワードする
-				request.setAttribute("items", list);
-				gotoPage(request, response, "/showItem2.jsp");
+				
+				int minPrice = 0;
+				int maxPrice = 0;
+				
+				try {
+					String minPriceString = request.getParameter("minPrice");
+					
+					minPrice = Integer.parseInt(minPriceString);
+					
+				} catch (NumberFormatException e) {
+					e.printStackTrace();
+				}
+				
+				try {
+					
+					String maxPriceString = request.getParameter("maxPrice");
+					
+					maxPrice = Integer.parseInt(maxPriceString);
+				} catch (NumberFormatException e) {
+					e.printStackTrace();
+				}
+					
+					List<ItemBean>list = dao.findByMaxPrice(maxPrice);
+					list = dao.findBetweenPrice(minPrice, maxPrice);
+					// Listをリクエストスコープに入れてJSPへフォーワードする
+					request.setAttribute("items", list);
+					gotoPage(request, response, "/showItem2.jsp");
 			}
 			// deleteは削除
 			else if (action.equals("delete")) {

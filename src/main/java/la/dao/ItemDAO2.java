@@ -139,17 +139,25 @@ public class ItemDAO2 {
 		}
 	}
 
-	public List<ItemBean> findBetweenPrice(int lePrice1, int lePrice2) throws DAOException {
+	public List<ItemBean> findBetweenPrice(int minPrice, int maxPrice) throws DAOException {
 		// SQL文の作成
 		String sql = "SELECT * FROM item WHERE price between ? and ?";
+
+		if(maxPrice == 0) {
+			sql = "SELECT * FROM item WHERE price >= ?";
+		}
 		
 		try (// データベースへの接続
 			 Connection con = DriverManager.getConnection(url, user, pass);
 			 // PreparedStatementオブジェクトの取得
 			 PreparedStatement st = con.prepareStatement(sql);) {
 			// 値段のセット
-			st.setInt(1, lePrice1);
-			st.setInt(2, lePrice2);
+
+				st.setInt(1, minPrice);
+				if (maxPrice > 0) {
+					st.setInt(2, maxPrice);
+					}
+			
 			
 			try (// SQLの実行
 				 ResultSet rs = st.executeQuery();) {
@@ -164,9 +172,6 @@ public class ItemDAO2 {
 				}
 				// 商品一覧をListとして返す
 				return list;
-			} catch (SQLException e) {
-				e.printStackTrace();
-				throw new DAOException("レコードの操作に失敗しました。");
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
