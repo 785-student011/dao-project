@@ -105,7 +105,7 @@ public class ItemDAO2 {
 		} 
 	}
 
-	public List<ItemBean> findByPrice(int lePrice) throws DAOException {
+	public List<ItemBean> findByMaxPrice(int lePrice) throws DAOException {
 		// SQL文の作成
 		String sql = "SELECT * FROM item WHERE price <= ?";
 		
@@ -139,6 +139,41 @@ public class ItemDAO2 {
 		}
 	}
 
+	public List<ItemBean> findBetweenPrice(int lePrice1, int lePrice2) throws DAOException {
+		// SQL文の作成
+		String sql = "SELECT * FROM item WHERE price between ? and ?";
+		
+		try (// データベースへの接続
+			 Connection con = DriverManager.getConnection(url, user, pass);
+			 // PreparedStatementオブジェクトの取得
+			 PreparedStatement st = con.prepareStatement(sql);) {
+			// 値段のセット
+			st.setInt(1, lePrice1);
+			st.setInt(2, lePrice2);
+			
+			try (// SQLの実行
+				 ResultSet rs = st.executeQuery();) {
+				// 結果の取得
+				List<ItemBean> list = new ArrayList<ItemBean>();
+				while (rs.next()) {
+					int code = rs.getInt("code");
+					String name = rs.getString("name");
+					int price = rs.getInt("price");
+					ItemBean bean = new ItemBean(code, name, price);
+					list.add(bean);
+				}
+				// 商品一覧をListとして返す
+				return list;
+			} catch (SQLException e) {
+				e.printStackTrace();
+				throw new DAOException("レコードの操作に失敗しました。");
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+			throw new DAOException("レコードの操作に失敗しました。");
+		}
+	}
+	
 	public int deleteByPrimaryKey(int key) throws DAOException {
 		// SQL文の作成
 		String sql = "DELETE FROM item WHERE code = ?";
