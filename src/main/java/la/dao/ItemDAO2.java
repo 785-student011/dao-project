@@ -139,12 +139,20 @@ public class ItemDAO2 {
 		}
 	}
 
-	public List<ItemBean> findBetweenPrice(int minPrice, int maxPrice) throws DAOException {
+	public List<ItemBean> findByPrice(String searchName, int minPrice, int maxPrice) throws DAOException {
 		// SQL文の作成
-		String sql = "SELECT * FROM item WHERE price between ? and ?";
+		String sql = "SELECT * FROM item WHERE price BETWEEN ? and ?";
 
 		if(maxPrice == 0) {
 			sql = "SELECT * FROM item WHERE price >= ?";
+		}
+		
+		if(searchName != null && searchName.length() != 0 ) {
+			sql += "and name LIKE ?";
+		}
+		
+		if(minPrice == 0 && maxPrice == 0) {
+			sql = "SELECT * FROM item WHERE name LIKE ?";
 		}
 		
 		try (// データベースへの接続
@@ -153,11 +161,21 @@ public class ItemDAO2 {
 			 PreparedStatement st = con.prepareStatement(sql);) {
 			// 値段のセット
 
-				st.setInt(1, minPrice);
-				if (maxPrice > 0) {
-					st.setInt(2, maxPrice);
-					}
+			if(minPrice == 0 && maxPrice == 0) {
+				st.setString(1,  "%" + searchName + "%");
+			}else {
 			
+				st.setInt(1, minPrice);
+				int i = 1;
+				if (maxPrice > 0) {
+					i++;
+					st.setInt(i, maxPrice);
+					}
+				if (searchName != null && searchName.length() != 0 ) {
+					i++;
+					st.setString(i, "%" + searchName + "%");
+				}
+			}
 			
 			try (// SQLの実行
 				 ResultSet rs = st.executeQuery();) {
@@ -189,6 +207,26 @@ public class ItemDAO2 {
 			 PreparedStatement st = con.prepareStatement(sql);) {
 			// 主キーの指定
 			st.setInt(1, key);
+			// SQLの実行
+			int rows = st.executeUpdate();
+			return rows;
+		} catch (SQLException e) {
+			e.printStackTrace();
+			throw new DAOException("レコードの操作に失敗しました。");
+		} 
+	}
+	
+	public int changeByPrice(int code, int price) throws DAOException {
+		// SQL文の作成
+		String sql = "UPDATE item SET price = ? WHERE code = ?";
+		
+		try (// データベースへの接続
+			 Connection con = DriverManager.getConnection(url, user, pass);
+			 // PreparedStatementオブジェクトの取得
+			 PreparedStatement st = con.prepareStatement(sql);) {
+			// 主キーの指定
+			st.setInt(1, price);
+			st.setInt(2, code);
 			// SQLの実行
 			int rows = st.executeUpdate();
 			return rows;
