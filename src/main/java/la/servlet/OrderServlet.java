@@ -9,7 +9,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-
 import la.bean.CartBean;
 import la.bean.CustomerBean;
 import la.dao.DAOException;
@@ -69,7 +68,7 @@ public class OrderServlet extends HttpServlet {
                 session.removeAttribute("customer");
                 // 注文番号をクライアントへ送る
                 request.setAttribute("orderNumber", Integer.valueOf(orderNumber));
-                gotoPage(request, response, "/order.jsp");
+               gotoPage(request, response, "/order.jsp");
             } else { 
                 // actionの値が不正
                 request.setAttribute("message", "正しく操作してください。");
